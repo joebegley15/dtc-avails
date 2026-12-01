@@ -38,6 +38,12 @@ export function LoginForm() {
       >
         {pending ? "Checking…" : "Sign in"}
       </button>
+      <a
+        href="/forgot-password"
+        className="self-start text-sm text-zinc-500 underline hover:text-zinc-950"
+      >
+        Forgot password?
+      </a>
     </form>
   );
 }

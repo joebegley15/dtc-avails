@@ -21,6 +21,7 @@
     "migrate:lead-producer": "node scripts/migrate-lead-producer.mjs",
     "migrate:pass-level": "npx --yes tsx scripts/migrate-pass-level.ts",
     "migrate:booker": "node scripts/migrate-booker.mjs",
+    "migrate:password-resets": "node scripts/migrate-password-resets.mjs",
     "test": "vitest run"
   },
   "dependencies": {

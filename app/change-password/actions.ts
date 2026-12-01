@@ -3,15 +3,12 @@
 import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import { sql } from "@/lib/db";
-import { DEFAULT_PASSWORD, requireUserMustChangePassword } from "@/lib/auth";
+import { requireUserMustChangePassword } from "@/lib/auth";
+import { newPasswordError } from "@/lib/password-rules";
 import { roleHomePath } from "@/lib/roles";
 
 export type ChangePasswordState = { error?: string; email?: string };
 
-const MIN_PASSWORD_LENGTH = 8;
-// bcrypt only uses the first 72 bytes; reject longer input instead of
-// silently truncating it.
-const MAX_PASSWORD_BYTES = 72;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const EMAIL_TAKEN_ERROR = "That email is already in use.";
 
@@ -32,18 +29,8 @@ export async function changePassword(
   if (email !== null && !EMAIL_RE.test(email)) {
     return fail("Enter a valid email.");
   }
-  if (password.length < MIN_PASSWORD_LENGTH) {
-    return fail(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
-  }
-  if (Buffer.byteLength(password) > MAX_PASSWORD_BYTES) {
-    return fail(`Password must be at most ${MAX_PASSWORD_BYTES} bytes.`);
-  }
-  if (password.toLowerCase() === DEFAULT_PASSWORD.toLowerCase()) {
-    return fail("Choose a password other than the default one.");
-  }
-  if (password !== confirm) {
-    return fail("The two passwords don't match.");
-  }
+  const passwordError = newPasswordError(password, confirm);
+  if (passwordError) return fail(passwordError);
   if (email !== null) {
     const taken = await sql`
       select 1 from users where lower(email) = ${email} and id <> ${user.id}
