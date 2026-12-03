@@ -15,6 +15,7 @@ const fetchMock = vi.fn();
 
 beforeEach(() => {
   process.env.RESEND_API_KEY = "test-key";
+  process.env.RESEND_EMAIL_DOMAIN = "mail.example.com";
   process.env.APP_URL = "https://avails.example";
   fetchMock.mockReset().mockResolvedValue(new Response("{}", { status: 200 }));
   vi.stubGlobal("fetch", fetchMock);
@@ -37,6 +38,7 @@ describe("requestPasswordReset", () => {
     expect(fetchMock).toHaveBeenCalledOnce();
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
     expect(body.to).toEqual(["ann@example.com"]);
+    expect(body.from).toBe("Texahoma Avails <no-reply@mail.example.com>");
     const token = body.text.match(/\/reset-password\/([A-Za-z0-9_-]+)/)[1];
     expect(body.text).toContain(`https://avails.example/reset-password/${token}`);
 

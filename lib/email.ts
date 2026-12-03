@@ -1,8 +1,14 @@
-// Sends email through Resend's REST API (installed from the Vercel
-// Marketplace, which sets RESEND_API_KEY). EMAIL_FROM must be an address on a
-// domain verified in Resend; Resend's onboarding@resend.dev fallback can only
-// deliver to the Resend account owner, so it's for testing only.
-const DEFAULT_FROM = "Texahoma Avails <onboarding@resend.dev>";
+// Sends email through Resend's REST API. The Vercel Marketplace install sets
+// RESEND_API_KEY and RESEND_EMAIL_DOMAIN (the verified sending domain).
+// EMAIL_FROM overrides the whole from address if it's ever set.
+function fromAddress(): string {
+  if (process.env.EMAIL_FROM) return process.env.EMAIL_FROM;
+  const domain = process.env.RESEND_EMAIL_DOMAIN;
+  if (!domain) {
+    throw new Error("RESEND_EMAIL_DOMAIN (or EMAIL_FROM) environment variable is not set");
+  }
+  return `Texahoma Avails <no-reply@${domain}>`;
+}
 
 export type Email = { to: string; subject: string; text: string; html: string };
 
@@ -19,7 +25,7 @@ export async function sendEmail(email: Email): Promise<void> {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: process.env.EMAIL_FROM || DEFAULT_FROM,
+      from: fromAddress(),
       to: [email.to],
       subject: email.subject,
       text: email.text,
