@@ -57,17 +57,19 @@ export default async function ProducerPage({
   searchParams,
 }: PageProps<"/producer">) {
   const user = await requireProducer();
-  const isAdmin = user.role === "admin";
+  // Admins and Lead Producers see every producer's shows, with a picker.
+  // Producers see only their own.
+  const seesAll = user.role === "admin" || user.role === "lead_producer";
 
-  // ?producer=<id> preselects a producer in the admin view. Ignored otherwise.
+  // ?producer=<id> preselects a producer in the full view. Ignored otherwise.
   const requested = (await searchParams).producer;
   const initialProducerId =
-    isAdmin && typeof requested === "string" && /^\d+$/.test(requested)
+    seesAll && typeof requested === "string" && /^\d+$/.test(requested)
       ? Number(requested)
       : null;
-  const producerUserId = isAdmin ? null : user.id;
+  const producerUserId = seesAll ? null : user.id;
 
-  const showRows = (isAdmin
+  const showRows = (seesAll
     ? await sql`
         select ${sql.unsafe(SHOW_COLUMNS)}
         from shows s
@@ -186,7 +188,7 @@ export default async function ProducerPage({
     };
   });
 
-  const producers: ProducerOption[] = isAdmin
+  const producers: ProducerOption[] = seesAll
     ? ((await sql`
         select id, name from users where role in ${sql.unsafe(PRODUCING_ROLES_SQL)} order by name
       `) as ProducerOption[])
@@ -197,7 +199,7 @@ export default async function ProducerPage({
       key={initialProducerId ?? "all"}
       shows={shows}
       producers={producers}
-      isAdmin={isAdmin}
+      seesAll={seesAll}
       initialProducerId={initialProducerId}
     />
   );
