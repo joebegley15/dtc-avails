@@ -190,12 +190,12 @@ function ShowCard({
 export function ProducerShowsView({
   shows,
   producers,
-  isAdmin,
+  seesAll,
   initialProducerId = null,
 }: {
   shows: ShowCardData[];
   producers: ProducerOption[];
-  isAdmin: boolean;
+  seesAll: boolean;
   initialProducerId?: number | null;
 }) {
   const [selectedProducerId, setSelectedProducerId] = useState<string>(() =>
@@ -206,10 +206,10 @@ export function ProducerShowsView({
   const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
 
   const filteredShows = useMemo(() => {
-    if (!isAdmin || selectedProducerId === "all") return shows;
+    if (!seesAll || selectedProducerId === "all") return shows;
     const id = Number(selectedProducerId);
     return shows.filter((s) => s.producerIds.includes(id));
-  }, [shows, isAdmin, selectedProducerId]);
+  }, [shows, seesAll, selectedProducerId]);
 
   function toggle(id: number) {
     setExpandedIds((prev) => {
@@ -225,7 +225,7 @@ export function ProducerShowsView({
 
   return (
     <div className="mx-auto w-full max-w-xl px-4 py-6">
-      {isAdmin && (
+      {seesAll && (
         <div className="mb-4">
           <label className="mb-1 block text-xs font-medium text-zinc-500">
             Producer

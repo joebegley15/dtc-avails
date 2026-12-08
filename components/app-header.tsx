@@ -26,7 +26,8 @@ function tabsFor(user: CurrentUser, pendingApprovals = 0): NavTab[] {
       ];
     case "lead_producer":
       return [
-        { href: "/producer", label: "Producer" },
+        // Like the admin's: all shows, with the picker on their own.
+        { href: `/producer?producer=${user.id}`, label: "Producer" },
         { href: "/producer/users", label: "Create user" },
         { href: "/producer/nominate", label: "Nominate a comic" },
         { href: "/avails", label: "Comedian" },
