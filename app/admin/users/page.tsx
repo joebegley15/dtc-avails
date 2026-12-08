@@ -97,6 +97,13 @@ export default async function AdminUsersPage({
     return true;
   });
 
+  // Emails of the users shown, for pasting into an email's To/Bcc field.
+  const emails = [
+    ...new Set(
+      filtered.map((u) => u.email?.trim()).filter((e): e is string => !!e)
+    ),
+  ];
+
   const activatedCount = allUsers.filter((u) => u.activated).length;
 
   return (
@@ -146,6 +153,7 @@ export default async function AdminUsersPage({
         activated={activatedCount}
         shown={filtered.length}
         total={allUsers.length}
+        emails={emails}
       />
 
       <div className="mt-4">

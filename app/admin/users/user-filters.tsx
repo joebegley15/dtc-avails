@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { CopyButton } from "@/components/copy-button";
 
 /** Sentinel for "home market is blank or not a recognized city". */
 export const OTHER_MARKET = "other";
@@ -18,6 +19,7 @@ export function UserFilters({
   activated,
   shown,
   total,
+  emails,
 }: {
   role: string;
   market: string;
@@ -29,6 +31,8 @@ export function UserFilters({
   activated: number;
   shown: number;
   total: number;
+  /** Emails of the users shown, for "Copy emails". */
+  emails: string[];
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -136,6 +140,11 @@ export function UserFilters({
         {" · "}
         {activated} of {total} activated
       </span>
+      <CopyButton
+        text={emails.join(", ")}
+        label={`Copy emails (${emails.length})`}
+        disabled={emails.length === 0}
+      />
     </div>
   );
 }
